@@ -1,6 +1,8 @@
 import type IFam from "../interfaces/fam";
 import type IFamilyStructure from "../structures/family";
 import type { FamKey, IndiKey, RelationType } from "../types/types";
+import { addFamilyFact, addNonEvent } from "../utils/fact-edit";
+import type { AddFactInput, AddNonEventInput } from "../utils/fact-edit";
 import {
 	attachChildToFamily,
 	attachSpouseToFamily,
@@ -8,8 +10,7 @@ import {
 	familyHasChild,
 	familyHasParent,
 } from "../utils/family-edit";
-import { addFamilyFact, addNonEvent } from "../utils/fact-edit";
-import type { AddFactInput, AddNonEventInput } from "../utils/fact-edit";
+import { familyIsDivorced } from "../utils/union-status";
 
 import { Common, createProxy } from "./common";
 import type { ProxyOriginal } from "./common";
@@ -48,6 +49,14 @@ export class Fam extends Common<string, FamKey> implements IFam {
 
 	getParents(): Individuals {
 		return this.getHusband().copy().merge(this.getWife());
+	}
+
+	/**
+	 * DIV on this family, or a later union of either spouse that can be
+	 * ordered with a concrete date. See `familyIsDivorced`.
+	 */
+	isDivorced() {
+		return familyIsDivorced(this as unknown as FamType);
 	}
 
 	hasParent(indi?: IndiKey | IndiType) {

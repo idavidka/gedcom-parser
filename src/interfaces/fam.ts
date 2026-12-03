@@ -13,6 +13,8 @@ interface IFam extends Common<string, FamKey> {
 
 	getWife: () => Individuals;
 
+	isDivorced: () => boolean;
+
 	hasParent: (indi?: IndiKey | IndiType) => boolean;
 
 	hasChild: (indi?: IndiKey | IndiType) => boolean;

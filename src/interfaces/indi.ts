@@ -6,7 +6,13 @@ import type { Individuals } from "../classes/indis";
 import type { List } from "../classes/list";
 import type { ObjeType } from "../classes/obje";
 import type { CommonNote } from "../classes/note";
-import type { IndiKey, FamKey, ObjeKey, RelationType, SnoteKey } from "../types/types";
+import type {
+	IndiKey,
+	FamKey,
+	ObjeKey,
+	RelationType,
+	SnoteKey,
+} from "../types/types";
 import type {
 	AttachMultimediaOptions,
 	CreateMultimediaInput,
@@ -15,9 +21,7 @@ import type { AddFactInput, AddNonEventInput } from "../utils/fact-edit";
 
 export type GeneratorKey = `${"2nd" | "3rd" | `${4 | 5 | 6 | 7 | 8 | 9}th`}`;
 export type GeneratorType =
-	| "Cousins"
-	| "GreatGrandParents"
-	| "GreatGrandChildren";
+	"Cousins" | "GreatGrandParents" | "GreatGrandChildren";
 
 export type GeneratedIndiMethods = Record<
 	`get${GeneratorKey}${GeneratorType}`,
@@ -138,6 +142,14 @@ interface IIndi extends Common<string, IndiKey> {
 	getBrothers: () => Individuals;
 
 	getSisters: () => Individuals;
+
+	isTwin: () => boolean;
+
+	getTwinSiblings: () => Individuals;
+
+	getTwinBrothers: () => Individuals;
+
+	getTwinSisters: () => Individuals;
 
 	getChildren: () => Individuals;
 

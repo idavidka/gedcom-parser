@@ -218,6 +218,7 @@ interface Tags {
 	RESI?: Common; // Residence
 	RESN?: Common; // Restriction notice (GEDCOM 7)
 	RETI?: Common; // Retirement
+	RELA?: Common; // Relationship of an association (GEDCOM 5.5)
 	ROLE?: Common; // Role in association/event (GEDCOM 7)
 	SEX?: Common<"F" | "M" | "U" | "X" | "N">; // Sex
 	SLGC?: Common; // Sealing of a child (LDS)

@@ -75,6 +75,7 @@ import type {
 	AttachMultimediaOptions,
 	CreateMultimediaInput,
 } from "../utils/multimedia";
+import { identicalTwinSiblings, isIdenticalTwin } from "../utils/twins";
 
 import { Common, createCommon, createProxy } from "./common";
 import type { ProxyOriginal } from "./common";
@@ -3352,6 +3353,28 @@ export class Indi extends Common<string, IndiKey> implements IIndi {
 	getSisters() {
 		implemented("getSisters");
 		return this.getSiblings().filter(Filters.MALE);
+	}
+
+	/** Identical twin. Fraternal twins and an unmarked same-day birth are not. */
+	isTwin() {
+		implemented("isTwin");
+		return isIdenticalTwin(this as unknown as IndiType);
+	}
+
+	/** Identical-twin siblings of this person. */
+	getTwinSiblings() {
+		implemented("getTwinSiblings");
+		return identicalTwinSiblings(this as unknown as IndiType);
+	}
+
+	getTwinBrothers() {
+		implemented("getTwinBrothers");
+		return this.getTwinSiblings().filter(Filters.MALE);
+	}
+
+	getTwinSisters() {
+		implemented("getTwinSisters");
+		return this.getTwinSiblings().filter(Filters.FEMALE);
 	}
 
 	getChildren(filter?: Filter) {
