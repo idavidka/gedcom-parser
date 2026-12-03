@@ -3355,13 +3355,13 @@ export class Indi extends Common<string, IndiKey> implements IIndi {
 		return this.getSiblings().filter(Filters.MALE);
 	}
 
-	/** Identical twin. Fraternal twins and an unmarked same-day birth are not. */
+	/** Twin. A shared concrete birth day counts. A fraternal mark does not. */
 	isTwin() {
 		implemented("isTwin");
 		return isIdenticalTwin(this as unknown as IndiType);
 	}
 
-	/** Identical-twin siblings of this person. */
+	/** Twin siblings of this person. */
 	getTwinSiblings() {
 		implemented("getTwinSiblings");
 		return identicalTwinSiblings(this as unknown as IndiType);

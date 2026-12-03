@@ -158,13 +158,16 @@ const siblingCandidates = (indi: IndiType): IndiType[] => {
 };
 
 /**
- * Identical-twin siblings only. A person counts when:
+ * Twin siblings. A person counts when:
  * - an association either way says identical twin, or says twin and at least
  *   one of the pair is marked identical, or
  * - both are marked identical, or
  * - exactly one same-day sibling is marked twin while this person is marked
- *   identical (or the reverse).
- * A fraternal mark, or more than one unmarked candidate, is not enough.
+ *   identical (or the reverse), or
+ * - no explicit pair was found, and siblings share a concrete birth day
+ *   without a fraternal mark.
+ * A fraternal mark is not a twin bar. An identical mark with several
+ * same-day candidates is not guessed.
  */
 export const identicalTwinSiblings = (indi: IndiType): Individuals => {
 	const found = new Individuals();
@@ -222,10 +225,25 @@ export const identicalTwinSiblings = (indi: IndiType): Individuals => {
 	if (birthday.length === 1 && !found.length) {
 		add(birthday[0]);
 	}
+	// No zygosity in the file: siblings born on the same concrete day are
+	// the twin group. An explicit identical pair above is left as it is.
+	if (!found.length && !selfIdentical && !selfFraternal) {
+		siblingCandidates(indi).forEach((sibling) => {
+			if (
+				!sibling.id ||
+				hasFraternalMark(sibling) ||
+				hasIdenticalTwinMark(sibling) ||
+				!sameBirthDay(indi, sibling)
+			) {
+				return;
+			}
+			add(sibling);
+		});
+	}
 	return found;
 };
 
-/** True for an identical twin, including a marked person whose pair is missing. */
+/** True for a twin, including a marked person whose pair is missing. */
 export const isIdenticalTwin = (indi: IndiType): boolean => {
 	if (hasFraternalMark(indi) && !hasIdenticalTwinMark(indi)) {
 		return false;

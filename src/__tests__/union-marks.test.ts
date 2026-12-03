@@ -308,4 +308,69 @@ describe("identical twins", () => {
 		expect(first?.isTwin()).toBe(true);
 		expect(ids(first!.getTwinSiblings())).toEqual([]);
 	});
+
+	it("pairs siblings who share a concrete birth day and no twin mark", () => {
+		const gedcom = parse(`
+0 @P1@ INDI
+1 SEX M
+1 FAMS @F1@
+0 @I1@ INDI
+1 NAME Eva /K/
+1 SEX F
+1 FAMC @F1@
+1 BIRT
+2 DATE 09 Aug 1954
+0 @I2@ INDI
+1 NAME Ilona /K/
+1 SEX F
+1 FAMC @F1@
+1 BIRT
+2 DATE 09 Aug 1954
+0 @I3@ INDI
+1 NAME Jozsef /K/
+1 SEX M
+1 FAMC @F1@
+1 BIRT
+2 DATE 1944
+0 @F1@ FAM
+1 HUSB @P1@
+1 CHIL @I1@
+1 CHIL @I2@
+1 CHIL @I3@
+`);
+		const eva = gedcom.indi("@I1@" as IndiKey);
+		const ilona = gedcom.indi("@I2@" as IndiKey);
+		const jozsef = gedcom.indi("@I3@" as IndiKey);
+		expect(eva?.isTwin()).toBe(true);
+		expect(ilona?.isTwin()).toBe(true);
+		expect(jozsef?.isTwin()).toBe(false);
+		expect(ids(eva!.getTwinSisters())).toEqual(["@I2@"]);
+		expect(ids(ilona!.getTwinSisters())).toEqual(["@I1@"]);
+	});
+
+	it("does not pair a same-day sibling marked fraternal", () => {
+		const gedcom = parse(`
+0 @P1@ INDI
+1 SEX M
+1 FAMS @F1@
+0 @I1@ INDI
+1 SEX F
+1 FAMC @F1@
+1 BIRT
+2 DATE 09 Aug 1954
+0 @I2@ INDI
+1 SEX F
+1 FAMC @F1@
+1 BIRT
+2 DATE 09 Aug 1954
+2 TYPE Fraternal twin
+0 @F1@ FAM
+1 HUSB @P1@
+1 CHIL @I1@
+1 CHIL @I2@
+`);
+		const first = gedcom.indi("@I1@" as IndiKey);
+		expect(first?.isTwin()).toBe(false);
+		expect(ids(first!.getTwinSiblings())).toEqual([]);
+	});
 });
