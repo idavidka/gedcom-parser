@@ -68,6 +68,49 @@ const childBirths = (fam: FamType): DateStamp[] => {
 	return stamps;
 };
 
+const childIds = (fam: FamType): Set<string> => {
+	const ids = new Set<string>();
+	fam.getChildren().forEach((child) => {
+		if (child.id) {
+			ids.add(child.id);
+		}
+	});
+	return ids;
+};
+
+/**
+ * A child of this marriage who is not a child of the other union.
+ * The couple had their own child, so that other union did not end this one.
+ */
+const hasOwnChildBesides = (family: FamType, other: FamType): boolean => {
+	const theirs = childIds(other);
+	let found = false;
+	family.getChildren().forEach((child) => {
+		if (child.id && !theirs.has(child.id)) {
+			found = true;
+		}
+	});
+	return found;
+};
+
+/**
+ * Children of `other` born after this union. A missing id cannot be matched
+ * to a spouse, so that birth stays evidence.
+ */
+const laterChildEvidence = (
+	other: FamType,
+	anchor: DateStamp
+): Array<{ id?: string }> => {
+	const later: Array<{ id?: string }> = [];
+	other.getChildren().forEach((child) => {
+		const birth = earliestStamp(stampsFrom(child.get("BIRT")));
+		if (birth && isStrictlyAfter(birth, anchor)) {
+			later.push({ id: child.id });
+		}
+	});
+	return later;
+};
+
 const laterUnionEndsThis = (
 	family: FamType,
 	person: IndiType,
@@ -91,11 +134,21 @@ const laterUnionEndsThis = (
 			}
 			return;
 		}
-		if (
-			childBirths(other).some((birth) => isStrictlyAfter(birth, anchor))
-		) {
-			ended = true;
+		const later = laterChildEvidence(other, anchor);
+		if (!later.length) {
+			return;
 		}
+		if (hasOwnChildBesides(family, other)) {
+			return;
+		}
+		const here = childIds(family);
+		const spouseAlsoParent = later.every(
+			(child) => !!child.id && here.has(child.id)
+		);
+		if (spouseAlsoParent) {
+			return;
+		}
+		ended = true;
 	});
 	return ended;
 };
@@ -105,7 +158,9 @@ const laterUnionEndsThis = (
  * union of either spouse can be ordered with certainty: a later concrete
  * marriage date, or, when that later union has no marriage date, a child
  * born after this union. An undated union is placed by its earliest child.
- * Approximate dates and an unknown partner leave the line unmarked.
+ * That child is not a divorce when this marriage has another child of its
+ * own, or when the other spouse is also that child's parent. Approximate
+ * dates and an unknown partner leave the line unmarked.
  */
 export const familyIsDivorced = (fam: FamType): boolean => {
 	if (hasDivorce(fam)) {
