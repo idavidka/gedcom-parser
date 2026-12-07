@@ -21,6 +21,7 @@ import {
 	enterGedcomExport,
 	getValidTag,
 	leaveGedcomExport,
+	notifyStoreDeleted,
 	skippedGedcomExportLines,
 } from "./common";
 import type { Common } from "./common";
@@ -152,14 +153,22 @@ export class List<
 	}
 
 	removeItem(name: K) {
+		const existing = get(this.items, name) as T | undefined;
 		unset(this.items, name);
 
 		this.setLength();
+		if (existing) {
+			notifyStoreDeleted(existing);
+		}
 	}
 
 	exclude(excludedList: List<K, T>) {
 		excludedList.keys().forEach((itemId) => {
+			const existing = this.items[itemId as K];
 			delete this.items[itemId as K];
+			if (existing) {
+				notifyStoreDeleted(existing);
+			}
 		});
 
 		this.setLength();
