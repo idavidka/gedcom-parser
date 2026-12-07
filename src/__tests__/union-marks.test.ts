@@ -158,6 +158,84 @@ describe("divorce on a family", () => {
 		expect(gedcom.fam("@F1@")?.isDivorced()).toBe(false);
 	});
 
+	it("does not mark a divorce when this marriage has another child of its own", () => {
+		const gedcom = parse(`
+0 @I1@ INDI
+1 NAME Jozsef /Szabo/
+1 SEX M
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Hermina /Lang/
+1 SEX F
+1 FAMS @F1@
+1 FAMS @F2@
+0 @I3@ INDI
+1 NAME Tamas /Agardy/
+1 SEX M
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Edit /Szabo/
+1 SEX F
+1 FAMC @F1@
+1 FAMC @F2@
+1 BIRT
+2 DATE 10 JUN 1959
+0 @I5@ INDI
+1 NAME Eniko /Szabo/
+1 SEX F
+1 FAMC @F1@
+1 BIRT
+2 DATE 30 SEP 1962
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I4@
+2 _FREL step
+1 CHIL @I5@
+1 MARR
+2 DATE 11 JAN 1958
+0 @F2@ FAM
+1 _SREL partner
+1 HUSB @I3@
+1 WIFE @I2@
+1 CHIL @I4@
+`);
+		expect(gedcom.fam("@F1@")?.isDivorced()).toBe(false);
+		expect(gedcom.fam("@F2@")?.isDivorced()).toBe(false);
+	});
+
+	it("does not mark a divorce when the other spouse is also the child's parent", () => {
+		const gedcom = parse(`
+0 @I1@ INDI
+1 SEX M
+1 FAMS @F1@
+0 @I2@ INDI
+1 SEX F
+1 FAMS @F1@
+1 FAMS @F2@
+0 @I3@ INDI
+1 SEX M
+1 FAMS @F2@
+0 @I4@ INDI
+1 SEX F
+1 FAMC @F1@
+1 FAMC @F2@
+1 BIRT
+2 DATE 10 JUN 1959
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I4@
+1 MARR
+2 DATE 11 JAN 1958
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I2@
+1 CHIL @I4@
+`);
+		expect(gedcom.fam("@F1@")?.isDivorced()).toBe(false);
+	});
+
 	it("does not treat a second record of the same couple as a divorce", () => {
 		const gedcom = parse(`
 0 @I1@ INDI

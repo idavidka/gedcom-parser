@@ -53,7 +53,9 @@ export class Fam extends Common<string, FamKey> implements IFam {
 
 	/**
 	 * DIV on this family, or a later union of either spouse that can be
-	 * ordered with a concrete date. See `familyIsDivorced`.
+	 * ordered with a concrete date. A later child who is also parented by
+	 * the other spouse, or another child of this marriage, is not a divorce.
+	 * See `familyIsDivorced`.
 	 */
 	isDivorced() {
 		return familyIsDivorced(this as unknown as FamType);
