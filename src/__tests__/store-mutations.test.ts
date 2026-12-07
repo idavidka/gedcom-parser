@@ -117,13 +117,41 @@ describe("GEDCOM store mutations", () => {
 		const { gedcom } = await GedcomTree.parse(imported, { connection });
 
 		expect(gedcom.indi("@I3@")).toBeTruthy();
+		const before = getStoreLink(gedcom as object)!;
+		expect(before.cache.has("I3")).toBe(true);
+
 		const { deleteIndividual } = await import("../utils/family-edit");
 		deleteIndividual(gedcom, "@I3@");
+
+		const afterDelete = getStoreLink(gedcom as object)!;
+		expect(afterDelete.deleted.has("I3")).toBe(true);
+		expect(afterDelete.cache.has("I3")).toBe(false);
 
 		await (gedcom as { flush: () => Promise<unknown> }).flush();
 		GedcomTree.close(connection);
 
 		const { gedcom: again } = await GedcomTree.open(connection);
+		expect(again.indi("@I3@")).toBeUndefined();
+		expect(getStoreLink(again as object)!.cache.has("I3")).toBe(false);
+	});
+
+	it("tombstone: deleting many people still persists removals", async () => {
+		const imported = load551();
+		const connection = "memory://tombstone-many";
+		const { gedcom } = await GedcomTree.parse(imported, { connection });
+		const { deleteIndividual } = await import("../utils/family-edit");
+
+		// Drop 2 of 3 people (>10%) so the flush safety heuristic alone
+		// would keep them — markDeleted must carry the tombstones.
+		expect(deleteIndividual(gedcom, "@I2@")).toBe(true);
+		expect(deleteIndividual(gedcom, "@I3@")).toBe(true);
+
+		await (gedcom as { flush: () => Promise<unknown> }).flush();
+		GedcomTree.close(connection);
+
+		const { gedcom: again } = await GedcomTree.open(connection);
+		expect(again.indi("@I1@")).toBeTruthy();
+		expect(again.indi("@I2@")).toBeUndefined();
 		expect(again.indi("@I3@")).toBeUndefined();
 	});
 

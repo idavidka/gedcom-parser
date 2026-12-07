@@ -1,6 +1,7 @@
 import type { Common } from "../classes/common";
 import {
 	createProxy,
+	registerStoreDeleteHandler,
 	registerStoreDirtyHandler,
 } from "../classes/common";
 import type { GedComType } from "../classes/gedcom";
@@ -448,6 +449,12 @@ export const connectGedcom = (
 	// Also register the unwrapped root so nested `_gedcom` lookups hit.
 	registerStoreDirtyHandler(gedcom as object, (node) =>
 		markDirty(node, link)
+	);
+	registerStoreDeleteHandler(proxied as object, (id) =>
+		markDeleted(id, link)
+	);
+	registerStoreDeleteHandler(gedcom as object, (id) =>
+		markDeleted(id, link)
 	);
 
 	const originalToGedcom = gedcom.toGedcom.bind(gedcom);

@@ -24,6 +24,19 @@ import { List } from "./list";
  * touched from the trap.
  */
 const storeDirtyByGedcom = new WeakMap<object, (node: Common) => void>();
+const storeDeleteByGedcom = new WeakMap<object, (id: string) => void>();
+
+/** Level-0 record tags that live in `@@INDI` / `@@FAM` / … lists. */
+const LEVEL0_RECORD_TYPES = new Set([
+	"INDI",
+	"FAM",
+	"OBJE",
+	"SOUR",
+	"REPO",
+	"SUBM",
+	"NOTE",
+	"SNOTE",
+]);
 
 export const registerStoreDirtyHandler = (
 	gedcom: object,
@@ -36,10 +49,40 @@ export const registerStoreDirtyHandler = (
 	}
 };
 
+/**
+ * Connected store sessions register a delete callback for top-level list
+ * removals (`indis().removeItem`, `fams().removeItem`, …).
+ */
+export const registerStoreDeleteHandler = (
+	gedcom: object,
+	handler: ((id: string) => void) | undefined
+) => {
+	if (handler) {
+		storeDeleteByGedcom.set(gedcom, handler);
+	} else {
+		storeDeleteByGedcom.delete(gedcom);
+	}
+};
+
 const notifyStoreDirty = (node: Common) => {
 	const gedcom = node.getGedcom?.() ?? (node as unknown as object);
 	const handler = storeDirtyByGedcom.get(gedcom as object);
 	handler?.(node);
+};
+
+/** Notify the store that a level-0 record was removed from its list. */
+export const notifyStoreDeleted = (node: Common) => {
+	const type = node.type;
+	const id = node.id;
+	if (!id || !type || !LEVEL0_RECORD_TYPES.has(type)) {
+		return;
+	}
+	const gedcom = node.getGedcom?.();
+	if (!gedcom) {
+		return;
+	}
+	const handler = storeDeleteByGedcom.get(gedcom as object);
+	handler?.(String(id).replace(/@/g, ""));
 };
 
 export class Common<T = string, I extends IdType = IdType> implements ICommon<

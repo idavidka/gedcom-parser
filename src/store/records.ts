@@ -20,14 +20,24 @@ const withAt = (id: string): IdType => {
 };
 
 /**
+ * Internal DATE decompositions — same tags `toGedcomLines` / persist skip.
+ * Storing them would rewrite `_value` on open (e.g. `1 JAN` → `01 JAN`).
+ */
+const INTERNAL_DATE_KEYS = new Set(["DAY", "MONTH", "YEAR"]);
+
+/**
  * Walk a live node into a plain `GedcomNodeRecord` using the same child order
  * `toGedcomLines` walks (`getValidKeys`).
+ *
+ * Payloads use the original `_value` (not `exportValue`) so `open` hydrates
+ * the same graph a text `parse` builds.
  */
 export const nodeToRecord = (node: Common, tag: string): GedcomNodeRecord => {
 	const record: GedcomNodeRecord = { tag };
-	const value = node.exportValue?.() as string | undefined;
-	if (value !== undefined && value !== null && value !== "") {
-		record.value = String(value);
+	const raw =
+		(node as { originalValue?: unknown }).originalValue ?? node.value;
+	if (raw !== undefined && raw !== null && raw !== "") {
+		record.value = String(raw);
 		if (isId(record.value)) {
 			record.pointer = record.value;
 		}
@@ -39,7 +49,8 @@ export const nodeToRecord = (node: Common, tag: string): GedcomNodeRecord => {
 			key === "id" ||
 			key === "_id" ||
 			key === "value" ||
-			key === "_value"
+			key === "_value" ||
+			INTERNAL_DATE_KEYS.has(key)
 		) {
 			continue;
 		}
