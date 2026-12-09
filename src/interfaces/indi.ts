@@ -69,8 +69,11 @@ interface IIndi extends Common<string, IndiKey> {
 	/** RESN is privacy, confidential, or locked. */
 	isPrivate: () => boolean;
 
-	/** No death record, and every known year falls inside the living-years threshold. */
-	isLiving: () => boolean;
+	/**
+	 * No death record, and every known year falls inside the living-years
+	 * threshold. `years` overrides the parser default for this call.
+	 */
+	isLiving: (years?: number) => boolean;
 
 	isParentOf: (indi?: IndiKey | IndiType) => IndiKey | boolean;
 

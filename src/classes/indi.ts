@@ -2034,12 +2034,16 @@ export class Indi extends Common<string, IndiKey> implements IIndi {
 		);
 	}
 
-	isLiving() {
+	isLiving(years?: number) {
 		if (this.isDead()) {
 			return false;
 		}
 		const now = new Date().getFullYear();
-		const limit = getLivingYears();
+		const requested = years ?? getLivingYears();
+		const limit =
+			Number.isFinite(requested) && requested > 0
+				? Math.round(requested)
+				: getLivingYears();
 		const tooOld = (year: number) => now - year >= limit;
 
 		const birthYear = birthYearOf(this);

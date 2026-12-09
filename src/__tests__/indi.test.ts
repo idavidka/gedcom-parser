@@ -1,4 +1,5 @@
 import GedcomTree from "..";
+import { getLivingYears } from "../factories/living-years";
 import { type IndiKey } from "../types/types";
 import { Indi, type IndiType } from "../classes";
 import { textFileLoader, createPersonIdGetter } from "./test-utils";
@@ -284,6 +285,25 @@ describe("Individual (INDI) Class Functionality", () => {
 			const { gedcom } = GedcomTree.parse(raw);
 			expect(gedcom.indi("@I1@" as IndiKey)?.isLiving()).toBe(false);
 			expect(gedcom.indi("@I2@" as IndiKey)?.isLiving()).toBe(false);
+		});
+
+		it("uses the years argument and leaves the parser default", () => {
+			const year = new Date().getFullYear() - 10;
+			const raw = `0 HEAD
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Ada /Lovelace/
+1 BIRT
+2 DATE 1 JAN ${year}
+0 TRLR
+`;
+			const { gedcom } = GedcomTree.parse(raw);
+			const previous = getLivingYears();
+			const indi = gedcom.indi("@I1@" as IndiKey);
+			expect(indi?.isLiving(5)).toBe(false);
+			expect(indi?.isLiving(20)).toBe(true);
+			expect(getLivingYears()).toBe(previous);
 		});
 	});
 });
